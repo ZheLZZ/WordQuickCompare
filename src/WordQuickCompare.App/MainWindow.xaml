@@ -1,0 +1,311 @@
+<Window x:Class="WordQuickCompare.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="文档快比"
+        Icon="Assets/app.ico"
+        Width="1060" Height="760"
+        MinWidth="880" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBrush}"
+        FontFamily="Microsoft YaHei UI"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="DropZoneStyle" TargetType="Border">
+            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="22" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="34,28,34,30">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <TextBlock Text="文档快比" FontSize="30" FontWeight="SemiBold" />
+                    <TextBlock Margin="0,7,0,0"
+                               Text="拖入两个Word文档，调用WPS或Word快速生成修订对比结果"
+                               FontSize="14" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Margin="0,6,0,0"
+                               Text="仅比较已保存到磁盘的版本；WPS或Word中尚未保存的修改不会参与比较。"
+                               FontSize="12" Foreground="#B45309" />
+                </StackPanel>
+
+                <Border x:Name="PairDropZone"
+                        Grid.Row="2"
+                        MinHeight="112"
+                        AllowDrop="True"
+                        DragEnter="PairDropZone_DragEnter"
+                        DragOver="PairDropZone_DragOver"
+                        DragLeave="PairDropZone_DragLeave"
+                        Drop="PairDropZone_Drop">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#EFF6FF" />
+                            <Setter Property="BorderBrush" Value="#60A5FA" />
+                            <Setter Property="BorderThickness" Value="2" />
+                            <Setter Property="CornerRadius" Value="14" />
+                            <Setter Property="Padding" Value="22,16" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPairDragOver}" Value="True">
+                                    <Setter Property="Background" Value="#DBEAFE" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                    <Setter Property="BorderThickness" Value="3" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="64" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="48" Height="48" CornerRadius="24" Background="#FFFFFF"
+                                BorderBrush="#BFDBFE" BorderThickness="1" VerticalAlignment="Center">
+                            <TextBlock Text="⇩" FontSize="26" Foreground="{StaticResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,20,0">
+                            <TextBlock Text="同时拖入两个文档" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Margin="0,5,0,0"
+                                       Text="一次选中两个 .doc 或 .docx 文件，拖到这个框内"
+                                       FontSize="13" Foreground="{StaticResource MutedTextBrush}" />
+                            <TextBlock Margin="0,4,0,0"
+                                       Text="自动排列：修改时间较早 → 旧版本（左），较新 → 新版本（右）；之后仍可手动交换"
+                                       FontSize="12" Foreground="#1D4ED8" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#BFDBFE" BorderThickness="1"
+                                CornerRadius="8" Padding="12,7" VerticalAlignment="Center">
+                            <TextBlock Text="DOC / DOCX" FontSize="11" FontWeight="SemiBold" Foreground="#1D4ED8" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="64" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="OriginalDropZone"
+                            Grid.Column="0"
+                            MinHeight="225"
+                            AllowDrop="True"
+                            DragEnter="DropZone_DragEnter"
+                            DragOver="DropZone_DragOver"
+                            DragLeave="DropZone_DragLeave"
+                            Drop="DropZone_Drop">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource DropZoneStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsOriginalDragOver}" Value="True">
+                                        <Setter Property="Background" Value="#EFF6FF" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                        <Setter Property="BorderThickness" Value="2" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="旧版本" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Margin="0,4,0,0" Text="OriginalDocument｜原始文档"
+                                           FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,16">
+                                <TextBlock Text="{Binding OriginalFileName}" FontSize="15" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" TextAlignment="Center" />
+                                <TextBlock Margin="0,8,0,0" Text="{Binding OriginalPathDisplay}"
+                                           Foreground="{StaticResource MutedTextBrush}" FontSize="12"
+                                           TextWrapping="Wrap" TextAlignment="Center" MaxHeight="54" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Content="选择文件" Command="{Binding SelectOriginalCommand}" Margin="0,0,8,0" />
+                                <Button Content="清除" Command="{Binding ClearOriginalCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Button Grid.Column="1" Content="⇄" ToolTip="交换旧版和新版"
+                            Command="{Binding SwapCommand}" Width="42" Height="42"
+                            Padding="0" FontSize="22" VerticalAlignment="Center" />
+
+                    <Border x:Name="RevisedDropZone"
+                            Grid.Column="2"
+                            MinHeight="225"
+                            AllowDrop="True"
+                            DragEnter="DropZone_DragEnter"
+                            DragOver="DropZone_DragOver"
+                            DragLeave="DropZone_DragLeave"
+                            Drop="DropZone_Drop">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource DropZoneStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRevisedDragOver}" Value="True">
+                                        <Setter Property="Background" Value="#EFF6FF" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                        <Setter Property="BorderThickness" Value="2" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="新版本" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Margin="0,4,0,0" Text="RevisedDocument｜修改后文档"
+                                           FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,16">
+                                <TextBlock Text="{Binding RevisedFileName}" FontSize="15" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" TextAlignment="Center" />
+                                <TextBlock Margin="0,8,0,0" Text="{Binding RevisedPathDisplay}"
+                                           Foreground="{StaticResource MutedTextBrush}" FontSize="12"
+                                           TextWrapping="Wrap" TextAlignment="Center" MaxHeight="54" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Content="选择文件" Command="{Binding SelectRevisedCommand}" Margin="0,0,8,0" />
+                                <Button Content="清除" Command="{Binding ClearRevisedCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="6" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="22,18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="15" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="30" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="对比引擎" FontSize="13" FontWeight="SemiBold" />
+                                <ComboBox Margin="0,7,0,0" ItemsSource="{Binding EngineChoices}"
+                                          SelectedItem="{Binding SelectedEngineChoice}"
+                                          DisplayMemberPath="Label" />
+                                <TextBlock Margin="0,7,0,0" Text="{Binding EngineStatusText}"
+                                           FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="对比粒度" FontSize="13" FontWeight="SemiBold" />
+                                <StackPanel Margin="0,7,0,0" Orientation="Horizontal">
+                                    <RadioButton Content="按字符比较（推荐中文文档）"
+                                                 IsChecked="{Binding IsCharacterGranularity}" Margin="0,0,26,0" />
+                                    <RadioButton Content="按词比较" IsChecked="{Binding IsWordGranularity}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <Separator Grid.Row="2" Background="#E8EDF4" />
+
+                        <Expander Grid.Row="4" Header="高级选项" FontFamily="Microsoft YaHei UI"
+                                  FontSize="13" FontWeight="SemiBold" IsExpanded="False">
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <CheckBox Content="比较格式" IsChecked="{Binding CompareFormatting}" />
+                                    <CheckBox Content="比较表格" IsChecked="{Binding CompareTables}" />
+                                    <CheckBox Content="比较页眉页脚" IsChecked="{Binding CompareHeaders}" />
+                                    <CheckBox Content="比较脚注" IsChecked="{Binding CompareFootnotes}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <CheckBox Content="比较文本框" IsChecked="{Binding CompareTextboxes}" />
+                                    <CheckBox Content="比较域" IsChecked="{Binding CompareFields}" />
+                                    <CheckBox Content="比较批注" IsChecked="{Binding CompareComments}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <CheckBox Content="比较大小写变化" IsChecked="{Binding CompareCaseChanges}" />
+                                    <CheckBox Content="比较空格变化" IsChecked="{Binding CompareWhitespace}" />
+                                    <CheckBox Content="比较移动内容" IsChecked="{Binding CompareMoves}" />
+                                </StackPanel>
+                            </Grid>
+                        </Expander>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="8" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="22,17">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ProgressBar Grid.Row="0" Height="4" IsIndeterminate="True"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding StatusText}" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}"
+                                       Margin="0,0,20,0" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Content="打开结果" Command="{Binding OpenResultCommand}" Margin="0,0,8,0" />
+                                <Button Content="打开输出文件夹" Command="{Binding OpenOutputFolderCommand}" Margin="0,0,8,0" />
+                                <Button Content="打开日志目录" Command="{Binding OpenLogDirectoryCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <CheckBox Content="完成后自动打开结果" IsChecked="{Binding AutoOpenResult}" />
+                        <TextBlock Text="所有处理均在本地完成，不上传文件、不读取或记录文档正文。"
+                                   FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="开始对比" Style="{StaticResource PrimaryButton}"
+                            Command="{Binding StartCompareCommand}" MinWidth="150" />
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
