@@ -1,0 +1,26 @@
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>WordQuickCompare.Tests</AssemblyName>
+    <RootNamespace>WordQuickCompare.Tests</RootNamespace>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WordQuickCompare.Core\WordQuickCompare.Core.csproj" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <!--
+    零第三方依赖测试入口：覆盖 SDK 的 VSTest 目标并运行本项目内置测试器。
+    因此离线环境无需下载 Microsoft.NET.Test.Sdk/xUnit，dotnet test 仍会真实执行断言。
+  -->
+  <Target Name="VSTest">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Build"
+             Properties="Configuration=$(Configuration)"
+             Condition="'$(VSTestNoBuild)' != 'true'" />
+    <Exec Command="dotnet &quot;$(TargetPath)&quot;" />
+  </Target>
+</Project>
